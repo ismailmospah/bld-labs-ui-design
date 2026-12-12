@@ -38,6 +38,19 @@
     cfOtherCtrIn.required = isOther;
   });
 
+  // Meta Pixel: fire Lead only after the brief was actually sent, then give the
+  // request a moment to leave before we navigate to the success page.
+  function trackLead() {
+    if (typeof window.fbq !== 'function') return Promise.resolve();
+    try {
+      window.fbq('track', 'Lead', {
+        content_name: 'Contact form',
+        content_category: document.documentElement.lang === 'ar' ? 'contact_ar' : 'contact_en',
+      }, { eventID: 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) });
+    } catch (_) { /* never block the redirect on tracking */ }
+    return new Promise(r => setTimeout(r, 600));
+  }
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     errorBox.style.display = 'none';
@@ -71,6 +84,7 @@
     try {
       const res = await emailjs.send(SERVICE_ID, TEMPLATE_ID, payload);
       if (res.status !== 200) throw new Error('send failed');
+      await trackLead();
       window.location.href = T.success;
     } catch (err) {
       errorBox.textContent = T.error;
