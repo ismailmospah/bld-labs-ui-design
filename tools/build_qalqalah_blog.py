@@ -1233,7 +1233,6 @@ ANALYTICS = """<!-- Google tag (gtag.js) -->
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-1QJBZP31DV');   // Qalqalah's own Analytics property
-  gtag('config', 'G-D1EHTD3H4N');   // BLD Labs: keep until Search Console is verified another way
 </script>"""
 
 
