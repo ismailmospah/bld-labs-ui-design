@@ -8,6 +8,20 @@ from case_lib import SITE, CSS_V, analytics
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 
 
+# filter chips on /work: (key, EN, AR)
+FILTERS = [("all", "ALL", "الكل"), ("app", "MOBILE APPS", "تطبيقات"), ("web", "LANDING PAGES &amp; WEBSITES", "مواقع وصفحات هبوط"),
+           ("dashboard", "DASHBOARDS", "لوحات تحكم"), ("research", "UX RESEARCH", "بحث UX"), ("product", "OUR PRODUCTS", "منتجاتنا")]
+# what each project includes; a project can sit under several filters
+TYPES = {
+    "hom": "app web dashboard", "madina": "web", "wesal": "web dashboard", "asees-x": "app web", "top-tech": "web",
+    "zabehaty": "app research", "bld-labs-website": "web", "car-max": "app", "ghym-website": "web", "ghym-dashboard": "dashboard",
+    "otlob": "app", "wajba": "app", "prince-el-lamma": "app product", "baytak": "app product", "qalqalah": "app product",
+}
+# our own products that have a /products page but no case study: they close the grid
+PRODUCTS = [("baytak", "BAYTAK", "Baytak co-living platform", "CO-LIVING PLATFORM · OUR PRODUCT", "منصة بيتك للسكن المشترك", "منصة سكن مشترك · من منتجاتنا"),
+            ("qalqalah", "QALQALAH", "Qalqalah Tajweed and Quran memorisation app", "TAJWEED + QURAN APP · OUR PRODUCT", "تطبيق قلقلة للتجويد وحفظ القرآن", "تطبيق تجويد وحفظ · من منتجاتنا")]
+
+
 def cards_from(home):
     t = open(os.path.join(ROOT, home), encoding="utf-8").read()
     i = t.index('<div class="work__track" id="workTrack"')
@@ -21,6 +35,11 @@ def cards_from(home):
 
 def page(ar):
     cards = cards_from("ar/index.html" if ar else "index.html")
+    for slug, name, alt_en, label_en, alt_ar, label_ar in PRODUCTS:
+        cards.append(dict(href=("/ar" if ar else "") + f"/products/{slug}", img=f"/assets/img/products/{slug}.jpg", alt=alt_ar if ar else alt_en,
+                          num=f"{len(cards) + 1:02d}", name=name, label=label_ar if ar else label_en))
+    for c in cards:
+        c["types"] = TYPES[c["href"].rsplit("/", 1)[1]]  # KeyError here = add the new project to TYPES
     assert cards and all(c["href"].startswith("/") for c in cards), "every card should open an on-site page"
     url = f"{SITE}/ar/work" if ar else f"{SITE}/work"
     home, home_abs = ("ar", f"{SITE}/ar") if ar else ("index.html", f"{SITE}/")
@@ -53,8 +72,11 @@ def page(ar):
     lang_switch = ('<a href="/work" class="nav__lang" hreflang="en" lang="en" data-hover>EN</a>' if ar else
                    '<a href="/ar/work" class="nav__lang" hreflang="ar" lang="ar" data-hover>عربي</a>')
     meta_dir = ' dir="rtl"' if ar else ""
+    count = lambda k: len(cards) if k == "all" else sum(k in c["types"].split() for c in cards)
+    chips = "".join(f'<button type="button" class="wfilter__btn" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}" data-hover>'
+                    f'{l_ar if ar else l_en}<i>{count(k)}</i></button>' for k, l_en, l_ar in FILTERS)
     grid = "\n".join(
-        f'''    <a class="card" href="{c["href"]}" data-hover data-label="{T["label"]}">
+        f'''    <a class="card" href="{c["href"]}" data-type="{c["types"]}" data-hover data-label="{T["label"]}">
       <div class="card__img"><img src="{c["img"]}" width="800" height="1000" loading="{'eager' if k < 3 else 'lazy'}" decoding="async" alt="{c["alt"]}"></div>
       <div class="card__meta"{meta_dir}><span class="card__num">{c["num"]}</span><h2>{c["name"]}</h2><p>{c["label"]}</p></div>
     </a>''' for k, c in enumerate(cards))
@@ -126,7 +148,8 @@ def page(ar):
   <p class="rm__lead">{T["lead"]}</p>
   <div class="rm__meta">{T["meta"]}</div>
 
-  <div class="workgrid">
+  <div class="wfilter" id="workFilter" role="group" aria-label="{"تصفية المشاريع" if ar else "Filter projects"}" hidden>{chips}</div>
+  <div class="workgrid" id="workGrid">
 {grid}
   </div>
 

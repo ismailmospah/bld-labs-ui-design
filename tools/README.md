@@ -25,9 +25,9 @@ Run it from anywhere; it writes into this repo. Needs Python 3 and nothing else.
   - `CASES`, the list of case studies used for each page's "More" links. Add new ones here, newest first.
   - `CSS_V`, the `style.css?v=` cache-busting number. Bump it together with every page's `?v=` when `css/style.css` changes.
 - **`clean_links.py`**: turns internal links into clean, root-relative URLs (`services.html` → `/services`, `ar` → `/ar`). Every generator passes its output through it. You can also run it over the whole site: `python3 tools/clean_links.py .`
-- **`build_asees.py`, `build_hom.py`, `build_top_tech.py`, `build_zabehaty.py`, `build_bld_site.py`, `build_carmax.py`**: one case study each, holding its English and Arabic text and its list of screen images.
+- **`build_asees.py`, `build_hom.py`, `build_madina.py`, `build_wesal.py`, `build_top_tech.py`, `build_zabehaty.py`, `build_bld_site.py`, `build_carmax.py`**: one case study each, holding its English and Arabic text and its list of screen images.
 - **`build_old.py`**: the older projects (Prince El-Lamma, Otlob, Wajba, Ghym Dashboard, Ghym Website) in one file.
-- **`build_work_index.py`**: `/work`. It reads the cards from the home page's work slider (`index.html`, `ar/index.html`), so the slider is the source of truth for that list.
+- **`build_work_index.py`**: `/work`. It reads the cards from the home page's work slider (`index.html`, `ar/index.html`), so the slider is the source of truth for that list.  The filter chips and the project types behind them live in `TYPES` there; add every new project to it.
 - **`build_about.py`**: the About and founder pages, including the founder's Person / ProfilePage structured data.
 - **`scrape_behance.js`**: saves a Behance project's text and image list. Needs Playwright:
   `node tools/scrape_behance.js <out-folder> <behance-project-url>`
