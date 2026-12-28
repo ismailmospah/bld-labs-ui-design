@@ -215,3 +215,31 @@ document.querySelectorAll('.rm__title, .learn__title, .soon__title, .path').forE
   if (!bar) return;
   gsap.to(bar, { width: '64%', duration: 2, ease: 'power2.inOut', repeat: -1, yoyo: true });
 })();
+
+/* ---------------- /work filters ----------------
+   Chips show or hide cards by data-type. The choice is kept in ?type= so a
+   filtered view can be shared. Without JS the chips stay hidden. */
+(function workFilter() {
+  const bar = document.getElementById('workFilter');
+  const grid = document.getElementById('workGrid');
+  if (!bar || !grid) return;
+  const btns = [...bar.querySelectorAll('[data-filter]')];
+  const cards = [...grid.querySelectorAll('.card')];
+  function apply(key) {
+    if (!btns.some(b => b.dataset.filter === key)) key = 'all';
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === key)));
+    cards.forEach(c => { c.hidden = key !== 'all' && !c.dataset.type.split(' ').includes(key); });
+    ScrollTrigger.refresh();
+    return key;
+  }
+  bar.hidden = false;
+  apply(new URLSearchParams(location.search).get('type') || 'all');
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]');
+    if (!b) return;
+    const key = apply(b.dataset.filter);
+    const url = new URL(location.href);
+    if (key === 'all') url.searchParams.delete('type'); else url.searchParams.set('type', key);
+    history.replaceState(history.state, '', url);
+  });
+})();

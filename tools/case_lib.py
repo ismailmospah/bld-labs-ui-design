@@ -3,7 +3,7 @@ import json, os
 from clean_links import fix_html
 
 SITE = "https://bld-labs.com"
-CSS_V = 26
+CSS_V = 27
 
 
 def analytics(root, path):
@@ -41,6 +41,8 @@ def stack(slug, shots, big=1400):
 # every case study, newest first: (slug, EN label, EN name, AR label, AR name)
 CASES = [
     ("hom", "CASE STUDY — PROPERTY MANAGEMENT", "HOM", "دراسة حالة — إدارة عقارات", "هوم"),
+    ("madina", "CASE STUDY — PROPTECH LANDING PAGE", "Madina", "دراسة حالة — صفحة هبوط عقارية", "مدنة"),
+    ("wesal", "CASE STUDY — REAL ESTATE DASHBOARD", "Wesal", "دراسة حالة — لوحة تحكم عقارية", "وصال"),
     ("asees-x", "CASE STUDY — HR APP", "Asees-X", "دراسة حالة — تطبيق موارد بشرية", "أسيس اكس"),
     ("top-tech", "CASE STUDY — AGENCY WEBSITE", "Top Tech", "دراسة حالة — موقع وكالة تسويق", "توب تك"),
     ("zabehaty", "CASE STUDY — UX RESEARCH + REDESIGN", "Zabehaty", "دراسة حالة — بحث تجربة مستخدم وإعادة تصميم", "ذبيحتي"),
